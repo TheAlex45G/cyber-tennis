@@ -652,10 +652,8 @@ func _draw_match_meters() -> void:
 			var at := Vector2(31 + i * 228, 560)
 			_text(game.player_name(player), at, 12, _team(game.team_of(player)))
 			_draw_stamina(player, Rect2(at + Vector2(0, 7), Vector2(214, 18)))
-	elif game.network.state == Match.Network.State.PLAYING:
-		_draw_stamina(local, Rect2(149, 555, 309, 30))
-		_draw_stamina(1 - local, Rect2(502, 555, 309, 30))
 	else:
+		# In a netplay match only your own stamina bar is shown.
 		_draw_stamina(local, Rect2(260, 555, 440, 30))
 
 

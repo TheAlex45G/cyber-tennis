@@ -11,6 +11,7 @@ const APRON_HALF_WIDTH := 194.0
 const APRON_END := 234.0
 const MAX_PLAYER_X := 180.0
 const MAX_PLAYER_Y := 221.0
+const PLAYER_RADIUS := 15.0
 const PLAYER_SPEED := 237.0
 const HIT_REACH := 33.0
 const PERFECT_REACH := 17.0
@@ -366,6 +367,24 @@ func _limit_feet(feet: Vector2, player: int) -> Vector2:
 	)
 
 
+func _resolve_player_collisions() -> void:
+	# Players push each other apart so they can't stand inside one another.
+	# The separation is re-clamped to the court, so it stays deterministic for rollback.
+	var radius := PLAYER_RADIUS * (2.0 if players.size() == Network.MAX_PLAYERS else 1.0)
+	for iteration in 2:
+		for i in players.size():
+			for j in range(i + 1, players.size()):
+				var a := players[i]
+				var b := players[j]
+				var offset := b.feet - a.feet
+				var distance := offset.length()
+				if distance >= radius:
+					continue
+				var push := Vector2.UP * radius if distance < 0.001 else offset / distance * (radius - distance) * 0.5
+				a.feet = _limit_feet(a.feet - push, i)
+				b.feet = _limit_feet(b.feet + push, j)
+
+
 func _scaled_time(elapsed: float, slow_duration: float, speed_factor: float) -> float:
 	return elapsed - minf(elapsed, slow_duration) * (1.0 - speed_factor)
 
@@ -443,6 +462,7 @@ func _simulate_match(delta: float, duel: bool) -> void:
 		var dash_move := player.dash_direction * DASH_SPEED * dash_time
 		var walk_move := player.direction * speed * (player_delta - dash_time)
 		player.feet = _limit_feet(player.feet + dash_move + walk_move, i)
+	_resolve_player_collisions()
 
 	if phase == Phase.READY:
 		_place_held_ball()
