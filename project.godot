@@ -48,10 +48,14 @@ joypads/ignore_joypad_on_unfocused_application=true
 [netfox]
 
 rollback/enable_input_broadcast=true
+time/tickrate=60
+time/sync_to_physics=true
+time/max_ticks_per_frame=8
 
 [physics]
 
 3d/physics_engine="Jolt Physics"
+common/physics_ticks_per_second=60
 
 [rendering]
 
